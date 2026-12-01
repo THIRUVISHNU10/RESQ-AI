@@ -7,6 +7,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 import cv2
 import numpy as np
+import torch
 from ultralytics import YOLO
 
 from app.config import settings
@@ -115,13 +116,14 @@ class YOLONanoDetector(BaseVisionDetector):
 
     def _run_frame(self, frame: np.ndarray, conf_threshold: float, frame_index: int) -> List[DetectedObject]:
         model = self._get_model()
-        results = model.predict(
-            source=frame,
-            conf=conf_threshold,
-            device="cpu",
-            imgsz=640,
-            verbose=False,
-        )
+        with torch.inference_mode():
+            results = model.predict(
+                source=frame,
+                conf=conf_threshold,
+                device="cpu",
+                imgsz=640,
+                verbose=False,
+            )
         detections: List[DetectedObject] = []
         if not results:
             return detections

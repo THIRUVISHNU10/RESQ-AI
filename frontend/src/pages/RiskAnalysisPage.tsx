@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import {
   DisclaimerBanner,
@@ -44,10 +44,11 @@ export function RiskAnalysisPage() {
           <button
             type="button"
             disabled={busy || !activeMission}
+            aria-busy={busy}
             onClick={() => void handleRecalculate()}
-            className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3.5 py-2 font-mono text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3.5 py-2 font-mono text-xs font-semibold text-cyan-100 hover:bg-cyan-500/25 disabled:opacity-50"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${busy ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${busy ? 'animate-spin' : ''}`} aria-hidden="true" />
             RECALCULATE RISK SCORES
           </button>
         }
@@ -61,7 +62,7 @@ export function RiskAnalysisPage() {
 
       {risks.length === 0 ? (
         <Panel title="No Risk Assessments">
-          <p className="text-xs font-mono text-slate-400">
+          <p className="text-xs font-mono text-slate-300">
             Run the Risk Analysis Agent or click RECALCULATE RISK SCORES to rank zones.
           </p>
         </Panel>
@@ -80,7 +81,7 @@ export function RiskAnalysisPage() {
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-lg font-bold text-white">
                     {r.risk_score.toFixed(1)}
-                    <span className="text-xs text-slate-400">/100</span>
+                    <span className="text-xs text-slate-300">/100</span>
                   </span>
                   <RiskBadge level={r.risk_level} />
                 </div>
@@ -89,25 +90,25 @@ export function RiskAnalysisPage() {
               <div className="space-y-3 text-xs">
                 <div className="grid grid-cols-3 gap-2 font-mono">
                   <div className="rounded border border-slate-800 bg-navy-900/80 p-2">
-                    <div className="text-[10px] text-slate-400">PEOPLE</div>
+                    <div className="text-[10px] text-slate-300">PEOPLE</div>
                     <div className="text-sm font-bold text-cyan-300">{r.detected_people}</div>
                   </div>
                   <div className="rounded border border-slate-800 bg-navy-900/80 p-2">
-                    <div className="text-[10px] text-slate-400">VALID BLDGS</div>
+                    <div className="text-[10px] text-slate-300">VALID BLDGS</div>
                     <div className="text-sm font-bold text-orange-300">
                       {r.damaged_buildings_input}
                     </div>
                   </div>
                   <div className="rounded border border-slate-800 bg-navy-900/80 p-2">
-                    <div className="text-[10px] text-slate-400">FLOOD / IMPACT</div>
-                    <div className="text-sm font-bold text-yellow-300">
+                    <div className="text-[10px] text-slate-300">FLOOD / IMPACT</div>
+                    <div className="text-sm font-bold text-yellow-200">
                       {r.flood_extent_pct.toFixed(1)}%
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <div className="font-mono text-[11px] uppercase text-slate-400">
+                  <div className="font-mono text-[11px] uppercase text-slate-300">
                     Contributing Factors
                   </div>
                   {r.factors.map((f, i) => (
@@ -115,7 +116,7 @@ export function RiskAnalysisPage() {
                       key={i}
                       className="flex items-center justify-between rounded border border-slate-800/80 bg-navy-900/50 px-2.5 py-1.5"
                     >
-                      <span className="text-slate-300">
+                      <span className="text-slate-200">
                         <strong className="text-slate-100">{f.factor}:</strong> {f.detail}
                       </span>
                       <span className="font-mono text-cyan-300">+{f.contribution.toFixed(1)}</span>
@@ -124,8 +125,8 @@ export function RiskAnalysisPage() {
                 </div>
 
                 <div className="rounded-lg border border-cyan-500/25 bg-cyan-500/10 p-2.5 text-cyan-100">
-                  <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-cyan-300">
-                    <AlertTriangle className="h-3.5 w-3.5" /> Recommended Response
+                  <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-cyan-200">
+                    <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" /> Recommended Response
                   </div>
                   <p className="mt-1">{r.recommended_response}</p>
                 </div>

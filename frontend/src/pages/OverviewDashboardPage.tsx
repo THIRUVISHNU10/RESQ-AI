@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Activity,
   AlertOctagon,
@@ -71,7 +71,8 @@ export function OverviewDashboardPage() {
               type="button"
               onClick={() => void loadDemoMission()}
               disabled={demoLoading}
-              className="rounded-lg border border-cyan-400/50 bg-cyan-500/20 px-4 py-2 font-mono text-xs font-semibold text-cyan-200 hover:bg-cyan-500/30"
+              aria-busy={demoLoading}
+              className="rounded-lg border border-cyan-400/50 bg-cyan-500/20 px-4 py-2 font-mono text-xs font-semibold text-cyan-100 hover:bg-cyan-500/30"
             >
               {demoLoading ? 'INITIALIZING CHENNAI DEMO...' : 'LOAD CHENNAI DEMO MISSION'}
             </button>
@@ -87,9 +88,7 @@ export function OverviewDashboardPage() {
         />
       )}
 
-      {error && (
-        <DisclaimerBanner tone="warning" title="API Notice" text={error} />
-      )}
+      {error && <DisclaimerBanner tone="warning" title="API Notice" text={error} />}
 
       {/* 10 Primary KPI Metrics */}
       <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5">
@@ -178,7 +177,7 @@ export function OverviewDashboardPage() {
           <div className="mt-2 grid grid-cols-4 gap-2 text-center font-mono text-[11px]">
             {(summary?.severity_overview || []).map((s) => (
               <div key={s.level} className="rounded border border-slate-800 bg-navy-900/70 py-1.5">
-                <div className="text-slate-400">{s.level}</div>
+                <div className="text-slate-300">{s.level}</div>
                 <div className="text-sm font-bold text-slate-100">{s.count}</div>
               </div>
             ))}
@@ -212,11 +211,11 @@ export function OverviewDashboardPage() {
         <Panel
           title="7-Agent Execution Status"
           subtitle="Latest recorded pipeline states"
-          rightSlot={<Cpu className="h-4 w-4 text-cyan-400" />}
+          rightSlot={<Cpu className="h-4 w-4 text-cyan-400" aria-hidden="true" />}
         >
           <div className="space-y-2.5">
             {(summary?.agent_statuses || []).length === 0 ? (
-              <p className="py-12 text-center font-mono text-xs text-slate-500">
+              <p className="py-12 text-center font-mono text-xs text-slate-300">
                 No agent pipeline runs recorded yet.
               </p>
             ) : (
@@ -226,8 +225,8 @@ export function OverviewDashboardPage() {
                   className="flex items-center justify-between rounded-lg border border-slate-800 bg-navy-900/75 px-3 py-2"
                 >
                   <div>
-                    <div className="text-xs font-semibold text-slate-200">{ag.agent_name}</div>
-                    <div className="font-mono text-[10px] text-slate-500">
+                    <div className="text-xs font-semibold text-slate-100">{ag.agent_name}</div>
+                    <div className="font-mono text-[10px] text-slate-300">
                       {ag.last_duration_ms !== null ? `${ag.last_duration_ms} ms` : 'Awaiting run'}
                     </div>
                   </div>
@@ -244,11 +243,11 @@ export function OverviewDashboardPage() {
         <Panel
           title="Recent Emergency Alerts"
           subtitle="Derived from high & critical priority assessments"
-          rightSlot={<Activity className="h-4 w-4 text-orange-400" />}
+          rightSlot={<Activity className="h-4 w-4 text-orange-400" aria-hidden="true" />}
         >
           <div className="space-y-2.5">
             {(summary?.recent_alerts || []).length === 0 ? (
-              <p className="py-8 text-center font-mono text-xs text-slate-500">
+              <p className="py-8 text-center font-mono text-xs text-slate-300">
                 No alerts recorded for stored missions.
               </p>
             ) : (
@@ -260,16 +259,16 @@ export function OverviewDashboardPage() {
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <RiskBadge level={alert.severity} />
-                      <span className="text-xs font-semibold text-slate-200">
+                      <span className="text-xs font-semibold text-slate-100">
                         {alert.mission_name}
                       </span>
                       {alert.is_demo && (
-                        <span className="font-mono text-[10px] text-yellow-300">[DEMO]</span>
+                        <span className="font-mono text-[10px] text-yellow-200">[DEMO]</span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-400">{alert.message}</p>
+                    <p className="text-xs text-slate-300">{alert.message}</p>
                   </div>
-                  <span className="shrink-0 font-mono text-[10px] text-slate-500">
+                  <span className="shrink-0 font-mono text-[10px] text-slate-300">
                     {new Date(alert.timestamp).toLocaleTimeString()}
                   </span>
                 </div>
@@ -281,7 +280,7 @@ export function OverviewDashboardPage() {
         <Panel title="Latest Mission Reports" subtitle="Exportable situational intelligence packages">
           <div className="space-y-2.5">
             {(summary?.latest_reports || []).length === 0 ? (
-              <p className="py-8 text-center font-mono text-xs text-slate-500">
+              <p className="py-8 text-center font-mono text-xs text-slate-300">
                 No reports generated yet. Generate one from Reports & Analytics.
               </p>
             ) : (
@@ -292,16 +291,17 @@ export function OverviewDashboardPage() {
                 >
                   <div className="min-w-0">
                     <div className="truncate text-xs font-semibold text-slate-100">{rep.title}</div>
-                    <p className="mt-0.5 truncate text-xs text-slate-400">{rep.summary}</p>
+                    <p className="mt-0.5 truncate text-xs text-slate-300">{rep.summary}</p>
                   </div>
                   {rep.pdf_url && (
                     <a
                       href={resolveMediaUrl(rep.pdf_url)}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-1.5 font-mono text-[11px] text-cyan-200 hover:bg-cyan-500/25"
+                      aria-label={`Download PDF report for ${rep.title}`}
+                      className="inline-flex shrink-0 items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-1.5 font-mono text-[11px] text-cyan-100 hover:bg-cyan-500/25"
                     >
-                      <Download className="h-3.5 w-3.5" /> PDF
+                      <Download className="h-3.5 w-3.5" aria-hidden="true" /> PDF
                     </a>
                   )}
                 </div>

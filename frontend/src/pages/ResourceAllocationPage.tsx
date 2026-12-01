@@ -107,10 +107,11 @@ export function ResourceAllocationPage() {
           <button
             type="button"
             disabled={busy || !activeMission}
+            aria-busy={busy}
             onClick={() => void handleRecommend()}
             className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-4 py-2 font-mono text-xs font-bold uppercase text-slate-950 hover:bg-cyan-400 disabled:opacity-50"
           >
-            <ShieldCheck className="h-4 w-4" />
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             GENERATE ALLOCATION PROPOSALS
           </button>
         }
@@ -120,16 +121,18 @@ export function ResourceAllocationPage() {
       {err && <DisclaimerBanner tone="warning" title="Inventory Alert" text={err} />}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        {/* Inventory Manager */}
         <Panel
           title="Add Emergency Inventory"
           subtitle="Never allocates beyond available stock"
-          rightSlot={<Plus className="h-4 w-4 text-cyan-400" />}
+          rightSlot={<Plus className="h-4 w-4 text-cyan-400" aria-hidden="true" />}
         >
           <form onSubmit={handleAddResource} className="space-y-3 text-xs">
             <div>
-              <label className="mb-1 block text-slate-400">Resource Label</label>
+              <label htmlFor="res-name" className="mb-1 block text-slate-300">
+                Resource Label
+              </label>
               <input
+                id="res-name"
                 required
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
@@ -139,8 +142,11 @@ export function ResourceAllocationPage() {
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="mb-1 block text-slate-400">Category</label>
+                <label htmlFor="res-category" className="mb-1 block text-slate-300">
+                  Category
+                </label>
                 <select
+                  id="res-category"
                   value={newCat}
                   onChange={(e) => setNewCat(e.target.value)}
                   className="w-full rounded-lg border border-slate-700 bg-navy-900 px-2.5 py-2 text-slate-100"
@@ -153,8 +159,11 @@ export function ResourceAllocationPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-slate-400">Quantity</label>
+                <label htmlFor="res-quantity" className="mb-1 block text-slate-300">
+                  Quantity
+                </label>
                 <input
+                  id="res-quantity"
                   type="number"
                   min={1}
                   value={newQty}
@@ -164,8 +173,11 @@ export function ResourceAllocationPage() {
               </div>
             </div>
             <div>
-              <label className="mb-1 block text-slate-400">Staging Station</label>
+              <label htmlFor="res-station" className="mb-1 block text-slate-300">
+                Staging Station
+              </label>
               <input
+                id="res-station"
                 required
                 value={newStation}
                 onChange={(e) => setNewStation(e.target.value)}
@@ -175,47 +187,47 @@ export function ResourceAllocationPage() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-lg border border-cyan-500/40 bg-cyan-500/15 py-2 font-mono font-semibold text-cyan-200 hover:bg-cyan-500/25"
+              aria-busy={busy}
+              className="w-full rounded-lg border border-cyan-500/40 bg-cyan-500/15 py-2 font-mono font-semibold text-cyan-100 hover:bg-cyan-500/25"
             >
               ADD TO INVENTORY
             </button>
           </form>
         </Panel>
 
-        {/* Live Inventory Table */}
         <Panel
           title="Current Emergency Inventory"
           subtitle={`${resources.length} inventory line items`}
           className="lg:col-span-2"
-          rightSlot={<Truck className="h-4 w-4 text-emerald-400" />}
+          rightSlot={<Truck className="h-4 w-4 text-emerald-400" aria-hidden="true" />}
         >
           <div className="max-h-72 overflow-auto rounded-lg border border-slate-800">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-navy-900 font-mono text-[11px] uppercase text-slate-400">
+            <table aria-label="Emergency resource inventory" className="w-full text-left text-xs">
+              <thead className="bg-navy-900 font-mono text-[11px] uppercase text-slate-300">
                 <tr>
-                  <th className="px-3 py-2">Resource</th>
-                  <th className="px-3 py-2">Category</th>
-                  <th className="px-3 py-2">Station</th>
-                  <th className="px-3 py-2">Available / Total</th>
+                  <th scope="col" className="px-3 py-2">Resource</th>
+                  <th scope="col" className="px-3 py-2">Category</th>
+                  <th scope="col" className="px-3 py-2">Station</th>
+                  <th scope="col" className="px-3 py-2">Available / Total</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/80">
                 {resources.map((r) => (
                   <tr key={r.id}>
                     <td className="px-3 py-2 font-semibold text-slate-100">
-                      {r.name} {r.is_demo && <span className="text-yellow-300">[DEMO]</span>}
+                      {r.name} {r.is_demo && <span className="text-yellow-200">[DEMO]</span>}
                     </td>
                     <td className="px-3 py-2 text-cyan-300">{r.category}</td>
-                    <td className="px-3 py-2 text-slate-400">{r.station_name}</td>
+                    <td className="px-3 py-2 text-slate-300">{r.station_name}</td>
                     <td className="px-3 py-2 font-mono">
                       <span className="text-emerald-300 font-bold">{r.available_quantity}</span>
-                      <span className="text-slate-500"> / {r.total_quantity}</span>
+                      <span className="text-slate-300"> / {r.total_quantity}</span>
                     </td>
                   </tr>
                 ))}
                 {resources.length === 0 && (
                   <tr>
-                    <td colSpan={4} className="px-3 py-6 text-center text-slate-500">
+                    <td colSpan={4} className="px-3 py-6 text-center text-slate-300">
                       No inventory added yet. Add resources or load demo mission.
                     </td>
                   </tr>
@@ -226,22 +238,27 @@ export function ResourceAllocationPage() {
         </Panel>
       </div>
 
-      {/* Human-Approved Deployment Queue */}
       <Panel
         title="Deployment Recommendations & Approval Queue"
         subtitle="Human operator approval is mandatory before confirming deployment and deducting inventory"
         rightSlot={
-          <input
-            value={approver}
-            onChange={(e) => setApprover(e.target.value)}
-            placeholder="Approving Officer"
-            className="rounded border border-slate-700 bg-navy-900 px-2.5 py-1 text-xs text-slate-200"
-          />
+          <div className="flex items-center gap-2">
+            <label htmlFor="approving-officer-input" className="sr-only">
+              Approving Officer Name
+            </label>
+            <input
+              id="approving-officer-input"
+              value={approver}
+              onChange={(e) => setApprover(e.target.value)}
+              placeholder="Approving Officer"
+              className="rounded border border-slate-700 bg-navy-900 px-2.5 py-1 text-xs text-slate-100"
+            />
+          </div>
         }
       >
         <div className="space-y-2.5">
           {deployments.length === 0 ? (
-            <p className="py-6 text-center font-mono text-xs text-slate-500">
+            <p className="py-6 text-center font-mono text-xs text-slate-300">
               No deployment recommendations for this mission yet.
             </p>
           ) : (
@@ -258,9 +275,9 @@ export function ResourceAllocationPage() {
                     <span className="font-mono text-cyan-300">→ {d.zone_name}</span>
                     <StatusPill status={d.status} />
                   </div>
-                  <p className="text-slate-400">{d.rationale}</p>
+                  <p className="text-slate-300">{d.rationale}</p>
                   {d.approved_by && (
-                    <div className="font-mono text-[10px] text-slate-500">
+                    <div className="font-mono text-[10px] text-slate-300">
                       Decision by: {d.approved_by}
                     </div>
                   )}
@@ -271,18 +288,20 @@ export function ResourceAllocationPage() {
                     <button
                       type="button"
                       disabled={busy}
+                      aria-label={`Approve deployment of ${d.quantity_recommended} ${d.resource_name} to ${d.zone_name}`}
                       onClick={() => void handleDecision(d.id, 'approved')}
-                      className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/20 px-3 py-1.5 font-mono text-[11px] font-semibold text-emerald-200 hover:bg-emerald-500/30"
+                      className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/20 px-3 py-1.5 font-mono text-[11px] font-semibold text-emerald-100 hover:bg-emerald-500/30"
                     >
-                      <Check className="h-3.5 w-3.5" /> APPROVE
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" /> APPROVE
                     </button>
                     <button
                       type="button"
                       disabled={busy}
+                      aria-label={`Reject deployment of ${d.quantity_recommended} ${d.resource_name} to ${d.zone_name}`}
                       onClick={() => void handleDecision(d.id, 'rejected')}
-                      className="inline-flex items-center gap-1 rounded border border-red-500/40 bg-red-500/15 px-3 py-1.5 font-mono text-[11px] font-semibold text-red-200 hover:bg-red-500/25"
+                      className="inline-flex items-center gap-1 rounded border border-red-500/40 bg-red-500/15 px-3 py-1.5 font-mono text-[11px] font-semibold text-red-100 hover:bg-red-500/25"
                     >
-                      <X className="h-3.5 w-3.5" /> REJECT
+                      <X className="h-3.5 w-3.5" aria-hidden="true" /> REJECT
                     </button>
                   </div>
                 )}

@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.database.models import Detection, Mission, RiskAssessment, UploadedFile
@@ -14,17 +15,28 @@ from app.utils.file_utils import path_to_media_url, save_upload_file_safely
 router = APIRouter(prefix="/api/missions", tags=["missions"])
 
 
-def serialize_mission(m: Mission, db: Session) -> MissionOut:
-    files_count = db.query(UploadedFile).filter(UploadedFile.mission_id == m.id).count()
-    detections_count = db.query(Detection).filter(Detection.mission_id == m.id).count()
-    high_risk_count = (
-        db.query(RiskAssessment)
-        .filter(
-            RiskAssessment.mission_id == m.id,
-            RiskAssessment.risk_level.in_(["HIGH", "CRITICAL"]),
+def serialize_mission(
+    m: Mission,
+    db: Session,
+    counts: Optional[dict[str, int]] = None,
+) -> MissionOut:
+    """Serializes a mission ORM object with pre-aggregated or queried counts."""
+    if counts is not None:
+        files_count = counts.get("files", 0)
+        detections_count = counts.get("detections", 0)
+        high_risk_count = counts.get("high_risk", 0)
+    else:
+        files_count = db.query(func.count(UploadedFile.id)).filter(UploadedFile.mission_id == m.id).scalar() or 0
+        detections_count = db.query(func.count(Detection.id)).filter(Detection.mission_id == m.id).scalar() or 0
+        high_risk_count = (
+            db.query(func.count(RiskAssessment.id))
+            .filter(
+                RiskAssessment.mission_id == m.id,
+                RiskAssessment.risk_level.in_(["HIGH", "CRITICAL"]),
+            )
+            .scalar()
+            or 0
         )
-        .count()
-    )
     return MissionOut(
         id=m.id,
         mission_code=m.mission_code,
@@ -70,8 +82,36 @@ def serialize_uploaded_file(f: UploadedFile) -> UploadedFileOut:
 
 @router.get("", response_model=List[MissionOut])
 def list_missions(db: Session = Depends(get_db)):
+    """Lists all missions using batched SQL GROUP BY aggregations (no N+1 queries)."""
     missions = db.query(Mission).order_by(Mission.created_at.desc()).all()
-    return [serialize_mission(m, db) for m in missions]
+    file_counts = dict(
+        db.query(UploadedFile.mission_id, func.count(UploadedFile.id))
+        .group_by(UploadedFile.mission_id)
+        .all()
+    )
+    det_counts = dict(
+        db.query(Detection.mission_id, func.count(Detection.id))
+        .group_by(Detection.mission_id)
+        .all()
+    )
+    risk_counts = dict(
+        db.query(RiskAssessment.mission_id, func.count(RiskAssessment.id))
+        .filter(RiskAssessment.risk_level.in_(["HIGH", "CRITICAL"]))
+        .group_by(RiskAssessment.mission_id)
+        .all()
+    )
+    return [
+        serialize_mission(
+            m,
+            db,
+            counts={
+                "files": file_counts.get(m.id, 0),
+                "detections": det_counts.get(m.id, 0),
+                "high_risk": risk_counts.get(m.id, 0),
+            },
+        )
+        for m in missions
+    ]
 
 
 @router.post("", response_model=MissionOut, status_code=201)

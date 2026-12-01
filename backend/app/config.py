@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     OUTPUT_DIR: Path = BASE_DIR / "outputs"
     MODEL_DIR: Path = BASE_DIR / "models"
     MODEL_NAME: str = "yolov8n.pt"
-    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,*"
+    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173"
     MAX_UPLOAD_MB: int = 50
     DEFAULT_CONF_THRESHOLD: float = 0.25
     DEFAULT_FRAME_STRIDE: int = 5

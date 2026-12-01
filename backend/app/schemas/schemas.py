@@ -1,28 +1,28 @@
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
 
 
 class MissionCreate(BaseModel):
     name: str = Field(..., min_length=2, max_length=200)
-    disaster_type: str = Field(default="flood")
+    disaster_type: Literal["flood", "earthquake", "cyclone", "landslide", "other"] = "flood"
     location_name: str = Field(..., min_length=2, max_length=200)
     latitude: Optional[float] = Field(default=None, ge=-90, le=90)
     longitude: Optional[float] = Field(default=None, ge=-180, le=180)
-    description: str = Field(default="")
-    valid_building_count: int = Field(default=0, ge=0)
+    description: str = Field(default="", max_length=2000)
+    valid_building_count: int = Field(default=0, ge=0, le=1000000)
     incident_datetime: Optional[datetime] = None
 
 
 class MissionUpdate(BaseModel):
-    name: Optional[str] = None
-    disaster_type: Optional[str] = None
-    location_name: Optional[str] = None
+    name: Optional[str] = Field(default=None, min_length=2, max_length=200)
+    disaster_type: Optional[Literal["flood", "earthquake", "cyclone", "landslide", "other"]] = None
+    location_name: Optional[str] = Field(default=None, min_length=2, max_length=200)
     latitude: Optional[float] = Field(default=None, ge=-90, le=90)
     longitude: Optional[float] = Field(default=None, ge=-180, le=180)
-    description: Optional[str] = None
-    status: Optional[str] = None
-    valid_building_count: Optional[int] = Field(default=None, ge=0)
+    description: Optional[str] = Field(default=None, max_length=2000)
+    status: Optional[Literal["created", "processing", "analyzed", "archived"]] = None
+    valid_building_count: Optional[int] = Field(default=None, ge=0, le=1000000)
 
 
 class MissionOut(BaseModel):
@@ -133,17 +133,17 @@ class GeoAccuracySample(BaseModel):
 
 
 class GeoAccuracyRequest(BaseModel):
-    drone_lat: float
-    drone_lon: float
-    drone_alt: float = Field(..., gt=0)
-    heading: float = 0.0
-    pitch: float = -90.0
-    roll: float = 0.0
-    focal_length_mm: float = Field(default=24.0, gt=0)
-    sensor_width_mm: float = Field(default=36.0, gt=0)
-    image_width: int = Field(default=1280, gt=0)
-    image_height: int = Field(default=720, gt=0)
-    samples: List[GeoAccuracySample]
+    drone_lat: float = Field(..., ge=-90, le=90)
+    drone_lon: float = Field(..., ge=-180, le=180)
+    drone_alt: float = Field(..., gt=0, le=15000)
+    heading: float = Field(default=0.0, ge=-360, le=360)
+    pitch: float = Field(default=-90.0, ge=-90, le=0)
+    roll: float = Field(default=0.0, ge=-90, le=90)
+    focal_length_mm: float = Field(default=24.0, gt=0, le=500)
+    sensor_width_mm: float = Field(default=36.0, gt=0, le=100)
+    image_width: int = Field(default=1280, gt=0, le=16000)
+    image_height: int = Field(default=720, gt=0, le=16000)
+    samples: List[GeoAccuracySample] = Field(..., min_length=1, max_length=200)
 
 
 class GeospatialRecordOut(BaseModel):
@@ -189,34 +189,49 @@ class RiskAssessmentOut(BaseModel):
 
 
 class RoutePlanRequest(BaseModel):
-    mission_id: int
-    station_id: str
-    destination_id: str
-    algorithm: str = Field(default="dijkstra")
-    blocked_segment_ids: List[str] = Field(default_factory=list)
-    flooded_segment_ids: List[str] = Field(default_factory=list)
+    mission_id: int = Field(..., ge=1)
+    station_id: str = Field(..., min_length=1, max_length=64)
+    destination_id: str = Field(..., min_length=1, max_length=64)
+    algorithm: Literal["dijkstra", "astar"] = "dijkstra"
+    blocked_segment_ids: List[str] = Field(default_factory=list, max_length=100)
+    flooded_segment_ids: List[str] = Field(default_factory=list, max_length=100)
 
 
 class ResourceCreate(BaseModel):
-    name: str
-    category: str
-    total_quantity: int = Field(..., ge=1)
-    available_quantity: int = Field(..., ge=0)
-    station_name: str
-    station_lat: Optional[float] = None
-    station_lon: Optional[float] = None
+    name: str = Field(..., min_length=2, max_length=160)
+    category: Literal[
+        "Ambulances",
+        "Rescue teams",
+        "Boats",
+        "Medical kits",
+        "Food packets",
+        "Water packets",
+        "Emergency vehicles",
+    ]
+    total_quantity: int = Field(..., ge=1, le=100000)
+    available_quantity: int = Field(..., ge=0, le=100000)
+    station_name: str = Field(..., min_length=2, max_length=160)
+    station_lat: Optional[float] = Field(default=None, ge=-90, le=90)
+    station_lon: Optional[float] = Field(default=None, ge=-180, le=180)
 
 
 class ResourceUpdate(BaseModel):
-    total_quantity: Optional[int] = Field(default=None, ge=1)
-    available_quantity: Optional[int] = Field(default=None, ge=0)
+    total_quantity: Optional[int] = Field(default=None, ge=1, le=100000)
+    available_quantity: Optional[int] = Field(default=None, ge=0, le=100000)
 
 
 class DeploymentDecision(BaseModel):
-    decision: str = Field(..., pattern="^(approved|rejected)$")
+    decision: Literal["approved", "rejected"]
     approved_by: str = Field(default="Command Officer", min_length=2, max_length=120)
 
 
 class OrchestrationRunRequest(BaseModel):
     conf_threshold: float = Field(default=0.25, ge=0.05, le=0.95)
     frame_stride: int = Field(default=5, ge=1, le=30)
+
+
+class RuntimeSettingsUpdate(BaseModel):
+    default_conf_threshold: Optional[float] = Field(default=None, ge=0.05, le=0.95)
+    default_frame_stride: Optional[int] = Field(default=None, ge=1, le=30)
+    max_upload_mb: Optional[int] = Field(default=None, ge=1, le=100)
+    geo_target_error_m: Optional[float] = Field(default=None, ge=1.0, le=100.0)

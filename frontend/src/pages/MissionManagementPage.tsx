@@ -181,12 +181,15 @@ export function MissionManagementPage() {
         <Panel
           title={editingId ? 'Edit Disaster Mission' : 'Create New Mission'}
           subtitle="Persisted in SQLite database"
-          rightSlot={<FolderPlus className="h-4 w-4 text-cyan-400" />}
+          rightSlot={<FolderPlus className="h-4 w-4 text-cyan-400" aria-hidden="true" />}
         >
           <form onSubmit={handleSubmit} className="space-y-3 text-sm">
             <div>
-              <label className="mb-1 block text-xs text-slate-400">Mission Name</label>
+              <label htmlFor="mission-name" className="mb-1 block text-xs text-slate-300">
+                Mission Name
+              </label>
               <input
+                id="mission-name"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -197,8 +200,11 @@ export function MissionManagementPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Disaster Type</label>
+                <label htmlFor="mission-disaster-type" className="mb-1 block text-xs text-slate-300">
+                  Disaster Type
+                </label>
                 <select
+                  id="mission-disaster-type"
                   value={disasterType}
                   onChange={(e) => setDisasterType(e.target.value as DisasterType)}
                   className="w-full rounded-lg border border-slate-700 bg-navy-900 px-3 py-2 text-slate-100 focus:border-cyan-400 focus:outline-none"
@@ -211,10 +217,11 @@ export function MissionManagementPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">
+                <label htmlFor="mission-building-count" className="mb-1 block text-xs text-slate-300">
                   Valid Building GIS Count
                 </label>
                 <input
+                  id="mission-building-count"
                   type="number"
                   min={0}
                   value={validBuildingCount}
@@ -225,8 +232,11 @@ export function MissionManagementPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-slate-400">Location Name</label>
+              <label htmlFor="mission-location" className="mb-1 block text-xs text-slate-300">
+                Location Name
+              </label>
               <input
+                id="mission-location"
                 required
                 value={locationName}
                 onChange={(e) => setLocationName(e.target.value)}
@@ -237,8 +247,11 @@ export function MissionManagementPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Latitude (optional)</label>
+                <label htmlFor="mission-lat" className="mb-1 block text-xs text-slate-300">
+                  Latitude (optional)
+                </label>
                 <input
+                  id="mission-lat"
                   type="number"
                   step="any"
                   value={latitude}
@@ -248,8 +261,11 @@ export function MissionManagementPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Longitude (optional)</label>
+                <label htmlFor="mission-lon" className="mb-1 block text-xs text-slate-300">
+                  Longitude (optional)
+                </label>
                 <input
+                  id="mission-lon"
                   type="number"
                   step="any"
                   value={longitude}
@@ -261,8 +277,11 @@ export function MissionManagementPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-slate-400">Operational Description</label>
+              <label htmlFor="mission-description" className="mb-1 block text-xs text-slate-300">
+                Operational Description
+              </label>
               <textarea
+                id="mission-description"
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -275,6 +294,7 @@ export function MissionManagementPage() {
               <button
                 type="submit"
                 disabled={busy}
+                aria-busy={busy}
                 className="flex-1 rounded-lg bg-cyan-500 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-slate-950 hover:bg-cyan-400 disabled:opacity-50"
               >
                 {editingId ? 'Save Changes' : 'Create Mission'}
@@ -283,7 +303,7 @@ export function MissionManagementPage() {
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-800"
+                  className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-200 hover:bg-slate-800"
                 >
                   Cancel
                 </button>
@@ -300,7 +320,7 @@ export function MissionManagementPage() {
         >
           <div className="space-y-2.5 max-h-[430px] overflow-y-auto pr-1">
             {missions.length === 0 ? (
-              <p className="py-12 text-center font-mono text-xs text-slate-500">
+              <p className="py-12 text-center font-mono text-xs text-slate-300">
                 No missions created yet. Create one or click LOAD DEMO MISSION in the top bar.
               </p>
             ) : (
@@ -323,55 +343,59 @@ export function MissionManagementPage() {
                           </span>
                           <span className="text-sm font-bold text-white">{m.name}</span>
                           {m.is_demo && (
-                            <span className="rounded bg-yellow-400/20 px-1.5 py-0.5 font-mono text-[10px] text-yellow-300">
+                            <span className="rounded bg-yellow-400/20 px-1.5 py-0.5 font-mono text-[10px] text-yellow-200">
                               DEMO
                             </span>
                           )}
                           <StatusPill status={m.status} />
                         </div>
-                        <div className="text-xs text-slate-400">
+                        <div className="text-xs text-slate-300">
                           <span className="capitalize">{m.disaster_type}</span> • {m.location_name}
                           {m.latitude !== null && m.longitude !== null && (
-                            <span className="ml-2 font-mono text-[11px] text-slate-500">
+                            <span className="ml-2 font-mono text-[11px] text-slate-300">
                               ({m.latitude.toFixed(4)}, {m.longitude.toFixed(4)})
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-slate-400">{m.description}</p>
+                        <p className="text-xs text-slate-300">{m.description}</p>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => setActiveMissionId(m.id)}
-                          className="inline-flex items-center gap-1 rounded border border-slate-700 bg-navy-900 px-2.5 py-1.5 font-mono text-[11px] text-slate-200 hover:border-cyan-400/50"
+                          aria-pressed={selected}
+                          className="inline-flex items-center gap-1 rounded border border-slate-700 bg-navy-900 px-2.5 py-1.5 font-mono text-[11px] text-slate-100 hover:border-cyan-400/50"
                         >
-                          <CheckSquare className="h-3.5 w-3.5 text-cyan-400" />
+                          <CheckSquare className="h-3.5 w-3.5 text-cyan-400" aria-hidden="true" />
                           {selected ? 'Active' : 'Select'}
                         </button>
                         <button
                           type="button"
                           onClick={() => void handleStartPipeline(m.id)}
                           disabled={busy}
-                          className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1.5 font-mono text-[11px] text-emerald-300 hover:bg-emerald-500/25"
+                          aria-label={`Run 7-agent workflow for ${m.name}`}
+                          className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1.5 font-mono text-[11px] text-emerald-200 hover:bg-emerald-500/25"
                         >
-                          <Play className="h-3.5 w-3.5" /> Run Agents
+                          <Play className="h-3.5 w-3.5" aria-hidden="true" /> Run Agents
                         </button>
                         <button
                           type="button"
                           onClick={() => handleEdit(m)}
-                          className="rounded border border-slate-700 p-1.5 text-slate-300 hover:text-cyan-300"
+                          aria-label={`Edit mission ${m.name}`}
+                          className="rounded border border-slate-700 p-1.5 text-slate-200 hover:text-cyan-300"
                           title="Edit mission"
                         >
-                          <Edit3 className="h-3.5 w-3.5" />
+                          <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={() => void handleDelete(m.id)}
-                          className="rounded border border-slate-700 p-1.5 text-slate-300 hover:text-red-400"
+                          aria-label={`Delete mission ${m.name}`}
+                          className="rounded border border-slate-700 p-1.5 text-slate-200 hover:text-red-300"
                           title="Delete mission"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
@@ -387,10 +411,10 @@ export function MissionManagementPage() {
       <Panel
         title={`Mission Media & Telemetry Upload ${activeMission ? `— ${activeMission.mission_code}` : ''}`}
         subtitle="Upload JPG, JPEG, PNG, MP4, AVI with optional manual GPS coordinates"
-        rightSlot={<UploadCloud className="h-4 w-4 text-cyan-400" />}
+        rightSlot={<UploadCloud className="h-4 w-4 text-cyan-400" aria-hidden="true" />}
       >
         {!activeMission ? (
-          <p className="text-xs font-mono text-slate-500">
+          <p className="text-xs font-mono text-slate-300">
             Select or create a mission first to upload media files.
           </p>
         ) : (
@@ -398,8 +422,11 @@ export function MissionManagementPage() {
             <form onSubmit={handleUpload} className="space-y-3 text-sm">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs text-slate-400">Asset Role</label>
+                  <label htmlFor="upload-asset-role" className="mb-1 block text-xs text-slate-300">
+                    Asset Role
+                  </label>
                   <select
+                    id="upload-asset-role"
                     value={uploadRole}
                     onChange={(e) => setUploadRole(e.target.value)}
                     className="w-full rounded-lg border border-slate-700 bg-navy-900 px-3 py-2 text-slate-100"
@@ -411,59 +438,81 @@ export function MissionManagementPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-400">Select Files (Multi)</label>
+                  <label htmlFor="upload-files-input" className="mb-1 block text-xs text-slate-300">
+                    Select Files (Multi)
+                  </label>
                   <input
+                    id="upload-files-input"
                     type="file"
                     multiple
                     accept=".jpg,.jpeg,.png,.mp4,.avi"
                     onChange={(e) => setSelectedFiles(Array.from(e.target.files || []))}
-                    className="w-full rounded-lg border border-slate-700 bg-navy-900 px-2.5 py-1.5 text-xs text-slate-300"
+                    className="w-full rounded-lg border border-slate-700 bg-navy-900 px-2.5 py-1.5 text-xs text-slate-200"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-2.5">
-                <input
-                  type="number"
-                  step="any"
-                  placeholder="Manual GPS Lat"
-                  value={gpsLat}
-                  onChange={(e) => setGpsLat(e.target.value)}
-                  className="rounded-lg border border-slate-700 bg-navy-900 px-2.5 py-1.5 font-mono text-xs text-slate-100"
-                />
-                <input
-                  type="number"
-                  step="any"
-                  placeholder="Manual GPS Lon"
-                  value={gpsLon}
-                  onChange={(e) => setGpsLon(e.target.value)}
-                  className="rounded-lg border border-slate-700 bg-navy-900 px-2.5 py-1.5 font-mono text-xs text-slate-100"
-                />
-                <input
-                  type="number"
-                  step="any"
-                  placeholder="Altitude (m)"
-                  value={gpsAlt}
-                  onChange={(e) => setGpsAlt(e.target.value)}
-                  className="rounded-lg border border-slate-700 bg-navy-900 px-2.5 py-1.5 font-mono text-xs text-slate-100"
-                />
+                <div>
+                  <label htmlFor="upload-gps-lat" className="sr-only">
+                    Manual GPS Latitude
+                  </label>
+                  <input
+                    id="upload-gps-lat"
+                    type="number"
+                    step="any"
+                    placeholder="Manual GPS Lat"
+                    value={gpsLat}
+                    onChange={(e) => setGpsLat(e.target.value)}
+                    className="w-full rounded-lg border border-slate-700 bg-navy-900 px-2.5 py-1.5 font-mono text-xs text-slate-100"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="upload-gps-lon" className="sr-only">
+                    Manual GPS Longitude
+                  </label>
+                  <input
+                    id="upload-gps-lon"
+                    type="number"
+                    step="any"
+                    placeholder="Manual GPS Lon"
+                    value={gpsLon}
+                    onChange={(e) => setGpsLon(e.target.value)}
+                    className="w-full rounded-lg border border-slate-700 bg-navy-900 px-2.5 py-1.5 font-mono text-xs text-slate-100"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="upload-gps-alt" className="sr-only">
+                    Altitude in meters
+                  </label>
+                  <input
+                    id="upload-gps-alt"
+                    type="number"
+                    step="any"
+                    placeholder="Altitude (m)"
+                    value={gpsAlt}
+                    onChange={(e) => setGpsAlt(e.target.value)}
+                    className="w-full rounded-lg border border-slate-700 bg-navy-900 px-2.5 py-1.5 font-mono text-xs text-slate-100"
+                  />
+                </div>
               </div>
 
               <button
                 type="submit"
                 disabled={busy || selectedFiles.length === 0}
-                className="rounded-lg border border-cyan-400/50 bg-cyan-500/20 px-4 py-2 font-mono text-xs font-semibold text-cyan-200 hover:bg-cyan-500/30 disabled:opacity-50"
+                aria-busy={busy}
+                className="rounded-lg border border-cyan-400/50 bg-cyan-500/20 px-4 py-2 font-mono text-xs font-semibold text-cyan-100 hover:bg-cyan-500/30 disabled:opacity-50"
               >
                 UPLOAD {selectedFiles.length > 0 ? `(${selectedFiles.length})` : ''} FILES
               </button>
             </form>
 
             <div className="space-y-2 max-h-56 overflow-y-auto">
-              <div className="font-mono text-[11px] uppercase text-slate-400">
+              <div className="font-mono text-[11px] uppercase text-slate-300">
                 Stored Assets ({files.length})
               </div>
               {files.length === 0 ? (
-                <p className="text-xs text-slate-500">No files uploaded to this mission yet.</p>
+                <p className="text-xs text-slate-300">No files uploaded to this mission yet.</p>
               ) : (
                 files.map((f) => (
                   <div
@@ -471,10 +520,10 @@ export function MissionManagementPage() {
                     className="flex items-center justify-between rounded-lg border border-slate-800 bg-navy-900/80 px-3 py-2 text-xs"
                   >
                     <div className="min-w-0">
-                      <div className="truncate font-semibold text-slate-200">
+                      <div className="truncate font-semibold text-slate-100">
                         {f.original_filename}
                       </div>
-                      <div className="font-mono text-[10px] text-slate-400">
+                      <div className="font-mono text-[10px] text-slate-300">
                         Role: {f.file_role} • {(f.file_size_bytes / 1024).toFixed(1)} KB
                         {f.gps_lat !== null && f.gps_lon !== null
                           ? ` • GPS: ${f.gps_lat.toFixed(4)}, ${f.gps_lon.toFixed(4)}`

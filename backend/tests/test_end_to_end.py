@@ -80,6 +80,8 @@ def test_01_health_endpoint(client: TestClient):
     body = resp.json()
     assert body["status"] == "ok"
     assert body["cpu_only"] is True
+    assert resp.headers.get("x-content-type-options") == "nosniff"
+    assert resp.headers.get("x-frame-options") == "DENY"
 
 
 def test_02_to_17_full_end_to_end_pipeline(client: TestClient, tmp_path: Path):
@@ -392,6 +394,21 @@ def test_19_validation_and_deletion_guards(client: TestClient, tmp_path: Path):
             files=[("files", ("notes.txt", fh, "text/plain"))],
         )
     assert bad_up.status_code == 400
+
+    # Reject spoofed extension (.jpg containing plain text instead of JPEG magic bytes)
+    spoof_file = tmp_path / "spoof.jpg"
+    spoof_file.write_text("not actually a jpeg image")
+    with open(spoof_file, "rb") as fh:
+        spoof_up = client.post(
+            f"/api/missions/{mid}/upload",
+            data={"file_role": "drone_image"},
+            files=[("files", ("spoof.jpg", fh, "image/jpeg"))],
+        )
+    assert spoof_up.status_code == 400
+
+    # Reject out-of-range settings update
+    bad_settings = client.patch("/api/settings", json={"max_upload_mb": 99999})
+    assert bad_settings.status_code == 422
 
     # Delete mission cleanly
     del_res = client.delete(f"/api/missions/{mid}")

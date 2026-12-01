@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigation, Route as RouteIcon } from 'lucide-react';
 import {
   DisclaimerBanner,
@@ -108,12 +108,15 @@ export function RouteIntelligencePage() {
         <Panel
           title="Route Configuration"
           subtitle="Select origin station, target zone, and road hazards"
-          rightSlot={<RouteIcon className="h-4 w-4 text-cyan-400" />}
+          rightSlot={<RouteIcon className="h-4 w-4 text-cyan-400" aria-hidden="true" />}
         >
           <div className="space-y-3 text-xs">
             <div>
-              <label className="mb-1 block text-slate-400">Rescue Station</label>
+              <label htmlFor="route-station-select" className="mb-1 block text-slate-300">
+                Rescue Station
+              </label>
               <select
+                id="route-station-select"
                 value={stationId}
                 onChange={(e) => setStationId(e.target.value)}
                 className="w-full rounded-lg border border-slate-700 bg-navy-900 px-3 py-2 text-slate-100"
@@ -127,8 +130,11 @@ export function RouteIntelligencePage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-slate-400">Affected Destination</label>
+              <label htmlFor="route-dest-select" className="mb-1 block text-slate-300">
+                Affected Destination
+              </label>
               <select
+                id="route-dest-select"
                 value={destinationId}
                 onChange={(e) => setDestinationId(e.target.value)}
                 className="w-full rounded-lg border border-slate-700 bg-navy-900 px-3 py-2 text-slate-100"
@@ -142,8 +148,11 @@ export function RouteIntelligencePage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-slate-400">Pathfinding Algorithm</label>
+              <label htmlFor="route-algo-select" className="mb-1 block text-slate-300">
+                Pathfinding Algorithm
+              </label>
               <select
+                id="route-algo-select"
                 value={algorithm}
                 onChange={(e) => setAlgorithm(e.target.value as 'dijkstra' | 'astar')}
                 className="w-full rounded-lg border border-slate-700 bg-navy-900 px-3 py-2 text-slate-100"
@@ -154,57 +163,66 @@ export function RouteIntelligencePage() {
             </div>
 
             <div>
-              <div className="mb-1.5 font-mono text-[11px] uppercase text-slate-400">
+              <div className="mb-1.5 font-mono text-[11px] uppercase text-slate-300">
                 Road Segment Conditions (Exclude Inaccessible)
               </div>
               <div className="max-h-56 space-y-1.5 overflow-y-auto pr-1">
-                {roadNetwork.map((seg) => (
-                  <div
-                    key={seg.id}
-                    className="flex items-center justify-between rounded border border-slate-800 bg-navy-900/70 px-2.5 py-1.5"
-                  >
-                    <div className="min-w-0 pr-2">
-                      <div className="truncate font-semibold text-slate-200">{seg.name}</div>
-                      <div className="font-mono text-[10px] text-slate-500">
-                        {seg.distance_km.toFixed(2)} km
+                {roadNetwork.map((seg) => {
+                  const isBlocked = blockedIds.includes(seg.id);
+                  const isFlooded = floodedIds.includes(seg.id);
+                  return (
+                    <div
+                      key={seg.id}
+                      className="flex items-center justify-between rounded border border-slate-800 bg-navy-900/70 px-2.5 py-1.5"
+                    >
+                      <div className="min-w-0 pr-2">
+                        <div className="truncate font-semibold text-slate-100">{seg.name}</div>
+                        <div className="font-mono text-[10px] text-slate-300">
+                          {seg.distance_km.toFixed(2)} km
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 gap-1.5">
+                        <button
+                          type="button"
+                          aria-pressed={isBlocked}
+                          aria-label={`Mark ${seg.name} as blocked`}
+                          onClick={() => toggleHazard(seg.id, 'blocked')}
+                          className={`rounded px-2 py-0.5 font-mono text-[10px] ${
+                            isBlocked
+                              ? 'bg-red-500/30 text-red-200 border border-red-500/50'
+                              : 'bg-slate-800 text-slate-300'
+                          }`}
+                        >
+                          Blocked
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={isFlooded}
+                          aria-label={`Mark ${seg.name} as flooded`}
+                          onClick={() => toggleHazard(seg.id, 'flooded')}
+                          className={`rounded px-2 py-0.5 font-mono text-[10px] ${
+                            isFlooded
+                              ? 'bg-orange-500/30 text-orange-200 border border-orange-500/50'
+                              : 'bg-slate-800 text-slate-300'
+                          }`}
+                        >
+                          Flooded
+                        </button>
                       </div>
                     </div>
-                    <div className="flex shrink-0 gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => toggleHazard(seg.id, 'blocked')}
-                        className={`rounded px-2 py-0.5 font-mono text-[10px] ${
-                          blockedIds.includes(seg.id)
-                            ? 'bg-red-500/30 text-red-200 border border-red-500/50'
-                            : 'bg-slate-800 text-slate-400'
-                        }`}
-                      >
-                        Blocked
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => toggleHazard(seg.id, 'flooded')}
-                        className={`rounded px-2 py-0.5 font-mono text-[10px] ${
-                          floodedIds.includes(seg.id)
-                            ? 'bg-orange-500/30 text-orange-200 border border-orange-500/50'
-                            : 'bg-slate-800 text-slate-400'
-                        }`}
-                      >
-                        Flooded
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
             <button
               type="button"
               disabled={busy || !stationId || !destinationId}
+              aria-busy={busy}
               onClick={() => void handlePlanRoute()}
               className="flex w-full items-center justify-center gap-2 rounded-lg bg-cyan-500 px-4 py-2.5 font-mono text-xs font-bold uppercase text-slate-950 hover:bg-cyan-400 disabled:opacity-50"
             >
-              <Navigation className="h-4 w-4" />
+              <Navigation className="h-4 w-4" aria-hidden="true" />
               {busy ? 'COMPUTING ROUTE...' : 'CALCULATE RESCUE ROUTES'}
             </button>
           </div>
@@ -245,7 +263,7 @@ export function RouteIntelligencePage() {
                       {plan.primary_route.total_distance_km.toFixed(2)} km •{' '}
                       {plan.primary_route.estimated_time_min.toFixed(0)} min est.
                     </div>
-                    <div className="text-slate-400">
+                    <div className="text-slate-300">
                       Path: {plan.primary_route.node_path.join(' → ')}
                     </div>
                   </>
@@ -256,7 +274,7 @@ export function RouteIntelligencePage() {
 
               <div className="rounded-lg border border-yellow-400/35 bg-navy-900/80 p-3 space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono font-bold text-yellow-300">ALTERNATIVE ROUTE</span>
+                  <span className="font-mono font-bold text-yellow-200">ALTERNATIVE ROUTE</span>
                   <StatusPill status="pending" label="BACKUP" />
                 </div>
                 {plan.alternative_route?.found ? (
@@ -265,12 +283,12 @@ export function RouteIntelligencePage() {
                       {plan.alternative_route.total_distance_km.toFixed(2)} km •{' '}
                       {plan.alternative_route.estimated_time_min.toFixed(0)} min est.
                     </div>
-                    <div className="text-slate-400">
+                    <div className="text-slate-300">
                       Path: {plan.alternative_route.node_path.join(' → ')}
                     </div>
                   </>
                 ) : (
-                  <div className="text-slate-400">No distinct alternative path available.</div>
+                  <div className="text-slate-300">No distinct alternative path available.</div>
                 )}
               </div>
             </div>

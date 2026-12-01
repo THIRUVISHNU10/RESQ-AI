@@ -1,7 +1,8 @@
-from collections import Counter, defaultdict
+from collections import defaultdict
 from typing import Optional
 
 from fastapi import APIRouter, Depends
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -19,6 +20,7 @@ from app.database.models import (
 )
 from app.database.session import get_db
 from app.routing.router import load_road_network
+from app.schemas.schemas import RuntimeSettingsUpdate
 from app.utils.file_utils import path_to_media_url
 
 router = APIRouter(prefix="/api", tags=["dashboard"])
@@ -26,65 +28,71 @@ router = APIRouter(prefix="/api", tags=["dashboard"])
 
 @router.get("/dashboard")
 def get_dashboard(mission_id: Optional[int] = None, db: Session = Depends(get_db)):
+    """Aggregates operational dashboard telemetry via SQL COUNT/GROUP BY queries."""
     missions = db.query(Mission).all()
     mission_map = {m.id: m for m in missions}
 
-    files_q = db.query(UploadedFile).filter(UploadedFile.processed.is_(True))
-    det_q = db.query(Detection)
-    dmg_q = db.query(DamageAssessment)
-    risk_q = db.query(RiskAssessment)
-    geo_q = db.query(GeospatialRecord).filter(
-        GeospatialRecord.estimated_lat.isnot(None),
-        GeospatialRecord.estimated_lon.isnot(None),
+    def scope(query, model):
+        return query.filter(model.mission_id == mission_id) if mission_id is not None else query
+
+    media_rows = (
+        scope(
+            db.query(UploadedFile.media_type, func.count(UploadedFile.id)).filter(
+                UploadedFile.processed.is_(True)
+            ),
+            UploadedFile,
+        )
+        .group_by(UploadedFile.media_type)
+        .all()
     )
-    dep_q = db.query(ResourceDeployment).filter(ResourceDeployment.status == "approved")
-    rep_q = db.query(Report)
+    media_counts = dict(media_rows)
+    images_analyzed = media_counts.get("image", 0)
+    videos_analyzed = media_counts.get("video", 0)
 
-    if mission_id is not None:
-        files_q = files_q.filter(UploadedFile.mission_id == mission_id)
-        det_q = det_q.filter(Detection.mission_id == mission_id)
-        dmg_q = dmg_q.filter(DamageAssessment.mission_id == mission_id)
-        risk_q = risk_q.filter(RiskAssessment.mission_id == mission_id)
-        geo_q = geo_q.filter(GeospatialRecord.mission_id == mission_id)
-        dep_q = dep_q.filter(ResourceDeployment.mission_id == mission_id)
-        rep_q = rep_q.filter(Report.mission_id == mission_id)
-
-    processed_files = files_q.all()
-    detections = det_q.all()
-    damages = dmg_q.all()
-    risks = risk_q.all()
-    geos = geo_q.all()
-    approved_deps = dep_q.all()
-    reports = rep_q.order_by(Report.created_at.desc()).limit(5).all()
-    resources = db.query(RescueResource).all()
-
-    images_analyzed = sum(1 for f in processed_files if f.media_type == "image")
-    videos_analyzed = sum(1 for f in processed_files if f.media_type == "video")
-    people_detected = sum(1 for d in detections if d.class_name == "person")
+    class_rows = (
+        scope(db.query(Detection.class_name, func.count(Detection.id)), Detection)
+        .group_by(Detection.class_name)
+        .all()
+    )
+    class_counts = dict(class_rows)
+    people_detected = class_counts.get("person", 0)
     vehicles_detected = sum(
-        1 for d in detections if d.class_name in {"car", "truck", "bus", "motorcycle"}
+        class_counts.get(k, 0) for k in ("car", "truck", "bus", "motorcycle")
     )
+    detection_stats = [
+        {"class_name": k, "count": v}
+        for k, v in sorted(class_counts.items(), key=lambda x: x[1], reverse=True)[:8]
+    ]
 
     valid_buildings_count = (
         mission_map[mission_id].valid_building_count
         if mission_id is not None and mission_id in mission_map
         else sum(m.valid_building_count for m in missions)
     )
-    potentially_damaged_areas = sum(len(d.affected_regions_json or []) for d in damages)
-    high_priority_locations = sum(
-        1 for r in risks if r.risk_level in {"HIGH", "CRITICAL"}
-    )
-    active_rescue_teams = sum(
-        d.quantity_recommended for d in approved_deps if d.resource_category == "Rescue teams"
-    )
-    available_resources = sum(r.available_quantity for r in resources)
 
-    class_counts = Counter(d.class_name for d in detections)
-    detection_stats = [
-        {"class_name": k, "count": v} for k, v in class_counts.most_common(8)
-    ]
+    damages = scope(db.query(DamageAssessment.affected_regions_json), DamageAssessment).all()
+    potentially_damaged_areas = sum(len(d[0] or []) for d in damages)
 
-    risk_counts = Counter(r.risk_level for r in risks)
+    risks = scope(db.query(RiskAssessment), RiskAssessment).order_by(RiskAssessment.created_at.desc()).all()
+    risk_counts = defaultdict(int)
+    for r in risks:
+        risk_counts[r.risk_level] += 1
+    high_priority_locations = risk_counts["HIGH"] + risk_counts["CRITICAL"]
+
+    active_rescue_teams = (
+        scope(
+            db.query(func.coalesce(func.sum(ResourceDeployment.quantity_recommended), 0)).filter(
+                ResourceDeployment.status == "approved",
+                ResourceDeployment.resource_category == "Rescue teams",
+            ),
+            ResourceDeployment,
+        ).scalar()
+        or 0
+    )
+    available_resources = (
+        db.query(func.coalesce(func.sum(RescueResource.available_quantity), 0)).scalar() or 0
+    )
+
     risk_palette = {
         "CRITICAL": "#ef4444",
         "HIGH": "#f97316",
@@ -100,19 +108,18 @@ def get_dashboard(mission_id: Optional[int] = None, db: Session = Depends(get_db
         for lvl in ("CRITICAL", "HIGH", "MODERATE", "LOW")
     ]
 
-    # Timeline grouped by mission date
+    # Timeline aggregated via SQL date grouping on detections + missions
     timeline_bucket = defaultdict(lambda: {"missions": 0, "detections": 0})
     for m in missions:
-        day = m.created_at.strftime("%m-%d")
-        timeline_bucket[day]["missions"] += 1
-    for d in detections:
-        day = d.created_at.strftime("%m-%d")
-        timeline_bucket[day]["detections"] += 1
+        timeline_bucket[m.created_at.strftime("%m-%d")]["missions"] += 1
+    det_dates = scope(db.query(Detection.created_at), Detection).all()
+    for (created_at,) in det_dates:
+        timeline_bucket[created_at.strftime("%m-%d")]["detections"] += 1
     mission_timeline = [
         {"date": day, **vals} for day, vals in sorted(timeline_bucket.items())
     ]
 
-    # Latest agent execution status across 7 specialist agents
+    # Latest execution per agent fetched in a single ordered query
     agent_names = [
         "VisionAgent",
         "DamageAssessmentAgent",
@@ -122,26 +129,32 @@ def get_dashboard(mission_id: Optional[int] = None, db: Session = Depends(get_db
         "ResourceAllocationAgent",
         "MissionCommanderAgent",
     ]
-    agent_statuses = []
-    for ag in agent_names:
-        aq = db.query(AgentExecution).filter(AgentExecution.agent_name == ag)
-        if mission_id is not None:
-            aq = aq.filter(AgentExecution.mission_id == mission_id)
-        last_ex = aq.order_by(AgentExecution.id.desc()).first()
-        agent_statuses.append(
-            {
-                "agent_name": ag,
-                "status": last_ex.status if last_ex else "pending",
-                "last_duration_ms": last_ex.duration_ms if last_ex else None,
-                "mission_id": last_ex.mission_id if last_ex else None,
-            }
-        )
+    all_agent_rows = (
+        scope(db.query(AgentExecution), AgentExecution)
+        .filter(AgentExecution.agent_name.in_(agent_names))
+        .order_by(AgentExecution.id.desc())
+        .all()
+    )
+    latest_by_agent = {}
+    for row in all_agent_rows:
+        if row.agent_name not in latest_by_agent:
+            latest_by_agent[row.agent_name] = row
+
+    agent_statuses = [
+        {
+            "agent_name": ag,
+            "status": latest_by_agent[ag].status if ag in latest_by_agent else "pending",
+            "last_duration_ms": latest_by_agent[ag].duration_ms if ag in latest_by_agent else None,
+            "mission_id": latest_by_agent[ag].mission_id if ag in latest_by_agent else None,
+        }
+        for ag in agent_names
+    ]
 
     recent_alerts = [
         {
             "id": f"risk-{r.id}",
             "mission_id": r.mission_id,
-            "mission_name": mission_map.get(r.mission_id).name
+            "mission_name": mission_map[r.mission_id].name
             if r.mission_id in mission_map
             else f"Mission #{r.mission_id}",
             "severity": r.risk_level,
@@ -149,9 +162,10 @@ def get_dashboard(mission_id: Optional[int] = None, db: Session = Depends(get_db
             "timestamp": r.created_at.isoformat(),
             "is_demo": r.is_simulated,
         }
-        for r in sorted(risks, key=lambda x: x.created_at, reverse=True)[:6]
+        for r in risks[:6]
     ]
 
+    reports = scope(db.query(Report), Report).order_by(Report.created_at.desc()).limit(5).all()
     latest_reports = [
         {
             "id": rep.id,
@@ -168,21 +182,31 @@ def get_dashboard(mission_id: Optional[int] = None, db: Session = Depends(get_db
         for rep in reports
     ]
 
-    map_preview_points = []
-    for g in geos[:60]:
-        map_preview_points.append(
-            {
-                "id": f"g-{g.id}",
-                "category": "person" if g.object_class == "person" else "vehicle",
-                "label": f"{g.object_class.title()}",
-                "lat": g.estimated_lat,
-                "lon": g.estimated_lon,
-                "georef_status": g.georef_status,
-                "uncertainty_meters": g.uncertainty_meters,
-                "is_simulated": g.is_simulated,
-                "details": {},
-            }
+    geos = (
+        scope(
+            db.query(GeospatialRecord).filter(
+                GeospatialRecord.estimated_lat.isnot(None),
+                GeospatialRecord.estimated_lon.isnot(None),
+            ),
+            GeospatialRecord,
         )
+        .limit(60)
+        .all()
+    )
+    map_preview_points = [
+        {
+            "id": f"g-{g.id}",
+            "category": "person" if g.object_class == "person" else "vehicle",
+            "label": g.object_class.title(),
+            "lat": g.estimated_lat,
+            "lon": g.estimated_lon,
+            "georef_status": g.georef_status,
+            "uncertainty_meters": g.uncertainty_meters,
+            "is_simulated": g.is_simulated,
+            "details": {},
+        }
+        for g in geos
+    ]
     for r in risks:
         if r.latitude is not None and r.longitude is not None:
             map_preview_points.append(
@@ -223,8 +247,8 @@ def get_dashboard(mission_id: Optional[int] = None, db: Session = Depends(get_db
         "valid_buildings_count": valid_buildings_count,
         "potentially_damaged_areas": potentially_damaged_areas,
         "high_priority_locations": high_priority_locations,
-        "active_rescue_teams": active_rescue_teams,
-        "available_resources": available_resources,
+        "active_rescue_teams": int(active_rescue_teams),
+        "available_resources": int(available_resources),
         "demo_missions_count": sum(1 for m in missions if m.is_demo),
         "severity_overview": severity_overview,
         "mission_timeline": mission_timeline,
@@ -239,6 +263,7 @@ def get_dashboard(mission_id: Optional[int] = None, db: Session = Depends(get_db
 
 @router.get("/settings")
 def get_runtime_settings():
+    """Returns current CPU inference and upload policy configuration."""
     return {
         "default_conf_threshold": settings.DEFAULT_CONF_THRESHOLD,
         "default_frame_stride": settings.DEFAULT_FRAME_STRIDE,
@@ -248,13 +273,14 @@ def get_runtime_settings():
 
 
 @router.patch("/settings")
-def update_runtime_settings(payload: dict):
-    if "default_conf_threshold" in payload:
-        settings.DEFAULT_CONF_THRESHOLD = float(payload["default_conf_threshold"])
-    if "default_frame_stride" in payload:
-        settings.DEFAULT_FRAME_STRIDE = int(payload["default_frame_stride"])
-    if "max_upload_mb" in payload:
-        settings.MAX_UPLOAD_MB = int(payload["max_upload_mb"])
-    if "geo_target_error_m" in payload:
-        settings.GEO_TARGET_ERROR_M = float(payload["geo_target_error_m"])
+def update_runtime_settings(payload: RuntimeSettingsUpdate):
+    """Updates validated CPU inference and upload configuration bounds."""
+    if payload.default_conf_threshold is not None:
+        settings.DEFAULT_CONF_THRESHOLD = payload.default_conf_threshold
+    if payload.default_frame_stride is not None:
+        settings.DEFAULT_FRAME_STRIDE = payload.default_frame_stride
+    if payload.max_upload_mb is not None:
+        settings.MAX_UPLOAD_MB = payload.max_upload_mb
+    if payload.geo_target_error_m is not None:
+        settings.GEO_TARGET_ERROR_M = payload.geo_target_error_m
     return get_runtime_settings()

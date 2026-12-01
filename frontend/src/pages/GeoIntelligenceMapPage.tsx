@@ -24,7 +24,6 @@ export function GeoIntelligenceMapPage() {
   const [classFilter, setClassFilter] = useState<string>('all');
   const [riskFilter, setRiskFilter] = useState<string>('all');
 
-  // Camera Projection Inputs
   const [droneLat, setDroneLat] = useState('13.0418');
   const [droneLon, setDroneLon] = useState('80.2341');
   const [droneAlt, setDroneAlt] = useState('120');
@@ -93,7 +92,6 @@ export function GeoIntelligenceMapPage() {
   const handleRunAccuracyBench = async () => {
     setBusy(true);
     try {
-      // Nadir benchmark test over known ground control coordinates in Chennai
       const res = await api.evaluateGeoAccuracy({
         drone_lat: 13.0418,
         drone_lon: 80.2341,
@@ -149,16 +147,16 @@ export function GeoIntelligenceMapPage() {
               <a
                 href={resolveMediaUrl(`/api/geospatial/missions/${activeMission.id}/export/geojson`)}
                 download
-                className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-2 font-mono text-xs text-cyan-200 hover:bg-cyan-500/25"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-2 font-mono text-xs text-cyan-100 hover:bg-cyan-500/25"
               >
-                <Download className="h-3.5 w-3.5" /> GeoJSON
+                <Download className="h-3.5 w-3.5" aria-hidden="true" /> GeoJSON
               </a>
               <a
                 href={resolveMediaUrl(`/api/geospatial/missions/${activeMission.id}/export/csv`)}
                 download
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-navy-900 px-3 py-2 font-mono text-xs text-slate-200 hover:border-cyan-400/50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-navy-900 px-3 py-2 font-mono text-xs text-slate-100 hover:border-cyan-400/50"
               >
-                <Download className="h-3.5 w-3.5" /> CSV
+                <Download className="h-3.5 w-3.5" aria-hidden="true" /> CSV
               </a>
             </div>
           )
@@ -168,21 +166,24 @@ export function GeoIntelligenceMapPage() {
       <DisclaimerBanner
         tone="info"
         title="Geospatial Transparency"
-        text="Basemaps use OpenStreetMap, CARTO, and static Esri World Imagery tiles (not live satellite feeds). Detections lacking valid GPS/altitude/camera parameters remain marked unreferenced or approximate with positional uncertainty."
+        text="Basemaps use OpenStreetMap and static Esri World Imagery tiles (not live satellite feeds). Detections lacking valid GPS/altitude/camera parameters remain marked unreferenced or approximate with positional uncertainty."
       />
 
       {msg && <DisclaimerBanner tone="info" title="Georeferencing" text={msg} />}
 
-      {/* Filter Bar + Map */}
       <Panel
         title="Interactive Situational Map"
         subtitle="Filter markers by category or risk tier"
         rightSlot={
           <div className="flex flex-wrap gap-2 text-xs">
+            <label htmlFor="geo-layer-filter" className="sr-only">
+              Filter map layers
+            </label>
             <select
+              id="geo-layer-filter"
               value={classFilter}
               onChange={(e) => setClassFilter(e.target.value)}
-              className="rounded border border-slate-700 bg-navy-900 px-2.5 py-1 text-slate-200"
+              className="rounded border border-slate-700 bg-navy-900 px-2.5 py-1 text-slate-100"
             >
               <option value="all">All Layers</option>
               <option value="person">People</option>
@@ -193,10 +194,14 @@ export function GeoIntelligenceMapPage() {
               <option value="shelter">Emergency Shelters</option>
               <option value="rescue_station">Rescue Stations</option>
             </select>
+            <label htmlFor="geo-risk-filter" className="sr-only">
+              Filter by risk level
+            </label>
             <select
+              id="geo-risk-filter"
               value={riskFilter}
               onChange={(e) => setRiskFilter(e.target.value)}
-              className="rounded border border-slate-700 bg-navy-900 px-2.5 py-1 text-slate-200"
+              className="rounded border border-slate-700 bg-navy-900 px-2.5 py-1 text-slate-100"
             >
               <option value="all">All Risk Levels</option>
               <option value="CRITICAL">CRITICAL</option>
@@ -221,16 +226,18 @@ export function GeoIntelligenceMapPage() {
       </Panel>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        {/* Camera Projection Form */}
         <Panel
           title="Camera Ray-Ground Projection"
           subtitle="Convert detection pixels to WGS84 coordinates using camera calibration"
-          rightSlot={<Compass className="h-4 w-4 text-cyan-400" />}
+          rightSlot={<Compass className="h-4 w-4 text-cyan-400" aria-hidden="true" />}
         >
           <form onSubmit={handleProject} className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
             <div>
-              <label className="mb-1 block text-slate-400">Drone Lat</label>
+              <label htmlFor="cam-drone-lat" className="mb-1 block text-slate-300">
+                Drone Lat
+              </label>
               <input
+                id="cam-drone-lat"
                 type="number"
                 step="any"
                 value={droneLat}
@@ -239,8 +246,11 @@ export function GeoIntelligenceMapPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-slate-400">Drone Lon</label>
+              <label htmlFor="cam-drone-lon" className="mb-1 block text-slate-300">
+                Drone Lon
+              </label>
               <input
+                id="cam-drone-lon"
                 type="number"
                 step="any"
                 value={droneLon}
@@ -249,8 +259,11 @@ export function GeoIntelligenceMapPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-slate-400">Altitude (m)</label>
+              <label htmlFor="cam-drone-alt" className="mb-1 block text-slate-300">
+                Altitude (m)
+              </label>
               <input
+                id="cam-drone-alt"
                 type="number"
                 step="any"
                 value={droneAlt}
@@ -259,8 +272,11 @@ export function GeoIntelligenceMapPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-slate-400">Heading (°)</label>
+              <label htmlFor="cam-heading" className="mb-1 block text-slate-300">
+                Heading (°)
+              </label>
               <input
+                id="cam-heading"
                 type="number"
                 step="any"
                 value={heading}
@@ -269,8 +285,11 @@ export function GeoIntelligenceMapPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-slate-400">Pitch (°)</label>
+              <label htmlFor="cam-pitch" className="mb-1 block text-slate-300">
+                Pitch (°)
+              </label>
               <input
+                id="cam-pitch"
                 type="number"
                 step="any"
                 value={pitch}
@@ -279,8 +298,11 @@ export function GeoIntelligenceMapPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-slate-400">Roll (°)</label>
+              <label htmlFor="cam-roll" className="mb-1 block text-slate-300">
+                Roll (°)
+              </label>
               <input
+                id="cam-roll"
                 type="number"
                 step="any"
                 value={roll}
@@ -289,8 +311,11 @@ export function GeoIntelligenceMapPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-slate-400">Focal (mm)</label>
+              <label htmlFor="cam-focal" className="mb-1 block text-slate-300">
+                Focal (mm)
+              </label>
               <input
+                id="cam-focal"
                 type="number"
                 step="any"
                 value={focalLength}
@@ -299,8 +324,11 @@ export function GeoIntelligenceMapPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-slate-400">Sensor W (mm)</label>
+              <label htmlFor="cam-sensor-w" className="mb-1 block text-slate-300">
+                Sensor W (mm)
+              </label>
               <input
+                id="cam-sensor-w"
                 type="number"
                 step="any"
                 value={sensorWidth}
@@ -312,6 +340,7 @@ export function GeoIntelligenceMapPage() {
               <button
                 type="submit"
                 disabled={busy || !activeMission}
+                aria-busy={busy}
                 className="w-full rounded-lg bg-cyan-500 px-4 py-2 font-mono text-xs font-bold uppercase text-slate-950 hover:bg-cyan-400 disabled:opacity-50"
               >
                 COMPUTE GEOREFERENCED DETECTION COORDINATES
@@ -320,18 +349,18 @@ export function GeoIntelligenceMapPage() {
           </form>
         </Panel>
 
-        {/* Ground-Truth Positional Error Evaluation */}
         <Panel
           title="Georeferencing Accuracy Evaluator"
           subtitle="Benchmark estimated ground coordinates vs ground-truth control points (<= 10 m target)"
-          rightSlot={<Target className="h-4 w-4 text-emerald-400" />}
+          rightSlot={<Target className="h-4 w-4 text-emerald-400" aria-hidden="true" />}
         >
           <div className="space-y-3">
             <button
               type="button"
               onClick={() => void handleRunAccuracyBench()}
               disabled={busy}
-              className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 font-mono text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25"
+              aria-busy={busy}
+              className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 font-mono text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
             >
               RUN GROUND-TRUTH VALIDATION BENCHMARK
             </button>
@@ -340,56 +369,55 @@ export function GeoIntelligenceMapPage() {
               <div className="space-y-2 text-xs">
                 <div className="grid grid-cols-3 gap-2 font-mono">
                   <div className="rounded border border-slate-800 bg-navy-900 p-2">
-                    <div className="text-[10px] text-slate-400">MEAN ERROR</div>
+                    <div className="text-[10px] text-slate-300">MEAN ERROR</div>
                     <div className="text-sm font-bold text-cyan-300">
                       {accuracyEval.mean_error_meters.toFixed(2)} m
                     </div>
                   </div>
                   <div className="rounded border border-slate-800 bg-navy-900 p-2">
-                    <div className="text-[10px] text-slate-400">MAX ERROR</div>
+                    <div className="text-[10px] text-slate-300">MAX ERROR</div>
                     <div className="text-sm font-bold text-orange-300">
                       {accuracyEval.max_error_meters.toFixed(2)} m
                     </div>
                   </div>
                   <div className="rounded border border-slate-800 bg-navy-900 p-2">
-                    <div className="text-[10px] text-slate-400">TARGET (&le; 10m)</div>
+                    <div className="text-[10px] text-slate-300">TARGET (&le; 10m)</div>
                     <div
                       className={`text-sm font-bold ${
-                        accuracyEval.target_met ? 'text-emerald-400' : 'text-red-400'
+                        accuracyEval.target_met ? 'text-emerald-300' : 'text-red-300'
                       }`}
                     >
                       {accuracyEval.target_met ? 'PASS' : 'EXCEEDS'}
                     </div>
                   </div>
                 </div>
-                <p className="text-slate-400">{accuracyEval.summary}</p>
+                <p className="text-slate-300">{accuracyEval.summary}</p>
               </div>
             )}
           </div>
         </Panel>
       </div>
 
-      {/* Georeferenced Records Table */}
       <Panel
         title="Geospatial Records Registry"
         subtitle={`${records.length} stored geographical records`}
-        rightSlot={<MapPin className="h-4 w-4 text-cyan-400" />}
+        rightSlot={<MapPin className="h-4 w-4 text-cyan-400" aria-hidden="true" />}
       >
         <div className="max-h-60 overflow-auto rounded-lg border border-slate-800">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-navy-900 font-mono text-[11px] uppercase text-slate-400">
+          <table aria-label="Geospatial detection records" className="w-full text-left text-xs">
+            <thead className="bg-navy-900 font-mono text-[11px] uppercase text-slate-300">
               <tr>
-                <th className="px-3 py-2">Class / Type</th>
-                <th className="px-3 py-2">Estimated Coordinates</th>
-                <th className="px-3 py-2">Status</th>
-                <th className="px-3 py-2">Uncertainty</th>
-                <th className="px-3 py-2">Method</th>
+                <th scope="col" className="px-3 py-2">Class / Type</th>
+                <th scope="col" className="px-3 py-2">Estimated Coordinates</th>
+                <th scope="col" className="px-3 py-2">Status</th>
+                <th scope="col" className="px-3 py-2">Uncertainty</th>
+                <th scope="col" className="px-3 py-2">Method</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/80">
               {records.map((r) => (
                 <tr key={r.id}>
-                  <td className="px-3 py-2 font-semibold capitalize text-slate-200">
+                  <td className="px-3 py-2 font-semibold capitalize text-slate-100">
                     {r.object_class} {r.is_simulated ? '(SIM)' : ''}
                   </td>
                   <td className="px-3 py-2 font-mono text-cyan-300">
@@ -400,15 +428,15 @@ export function GeoIntelligenceMapPage() {
                   <td className="px-3 py-2">
                     <StatusPill status={r.georef_status} />
                   </td>
-                  <td className="px-3 py-2 font-mono text-slate-400">
+                  <td className="px-3 py-2 font-mono text-slate-300">
                     {r.uncertainty_meters !== null ? `±${r.uncertainty_meters.toFixed(1)} m` : '—'}
                   </td>
-                  <td className="px-3 py-2 text-slate-400">{r.method}</td>
+                  <td className="px-3 py-2 text-slate-300">{r.method}</td>
                 </tr>
               ))}
               {records.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-3 py-6 text-center text-slate-500">
+                  <td colSpan={5} className="px-3 py-6 text-center text-slate-300">
                     No geospatial records generated yet.
                   </td>
                 </tr>

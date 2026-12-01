@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import {
   CircleMarker,
   LayersControl,
@@ -54,7 +54,11 @@ export function DisasterMap({
   alternativeRoute?: ComputedRoute | null;
 }) {
   return (
-    <div className={`relative w-full overflow-hidden rounded-xl border border-slate-700/80 ${heightClass}`}>
+    <div
+      role="region"
+      aria-label="Interactive Geo-Intelligence Disaster Map"
+      className={`relative w-full overflow-hidden rounded-xl border border-slate-700/80 ${heightClass}`}
+    >
       <MapContainer
         center={center}
         zoom={zoom}
@@ -92,7 +96,7 @@ export function DisasterMap({
                 ? '#f97316'
                 : seg.status === 'restricted'
                   ? '#facc15'
-                  : '#334155';
+                  : '#64748b';
           return (
             <Polyline
               key={seg.id}
@@ -125,7 +129,7 @@ export function DisasterMap({
               <div className="text-xs">
                 <div className="font-semibold text-yellow-300">Alternative Route</div>
                 <div>{alternativeRoute.total_distance_km.toFixed(2)} km ({alternativeRoute.estimated_time_min.toFixed(0)} min)</div>
-                <div className="text-slate-400">{alternativeRoute.condition_status}</div>
+                <div className="text-slate-300">{alternativeRoute.condition_status}</div>
               </div>
             </Popup>
           </Polyline>
@@ -140,7 +144,7 @@ export function DisasterMap({
               <div className="text-xs">
                 <div className="font-semibold text-cyan-300">Recommended Rescue Route</div>
                 <div>{primaryRoute.total_distance_km.toFixed(2)} km ({primaryRoute.estimated_time_min.toFixed(0)} min)</div>
-                <div className="text-slate-400">{primaryRoute.condition_status}</div>
+                <div className="text-slate-300">{primaryRoute.condition_status}</div>
               </div>
             </Popup>
           </Polyline>
@@ -172,7 +176,7 @@ export function DisasterMap({
               <Popup>
                 <div className="space-y-1 text-xs min-w-[180px]">
                   <div className="font-semibold text-cyan-200">{m.label}</div>
-                  <div className="font-mono text-[11px] text-slate-400">
+                  <div className="font-mono text-[11px] text-slate-300">
                     {m.lat.toFixed(5)}, {m.lon.toFixed(5)}
                   </div>
                   <div>Category: <span className="capitalize">{m.category.replace('_', ' ')}</span></div>
@@ -186,7 +190,7 @@ export function DisasterMap({
                     <div>Uncertainty: ±{m.uncertainty_meters.toFixed(1)} m</div>
                   )}
                   {m.is_simulated && (
-                    <div className="font-mono text-[10px] text-yellow-300">
+                    <div className="font-mono text-[10px] text-yellow-200">
                       SIMULATED DEMO RECORD
                     </div>
                   )}
@@ -198,17 +202,21 @@ export function DisasterMap({
       </MapContainer>
 
       {/* Map Legend */}
-      <div className="pointer-events-auto absolute bottom-3 left-3 z-[400] rounded-lg border border-slate-700/80 bg-[#080f1e]/92 px-3 py-2 text-[11px] backdrop-blur">
-        <div className="mb-1.5 font-mono text-[10px] uppercase tracking-wider text-slate-400">
+      <div
+        role="region"
+        aria-label="Map marker color legend"
+        className="pointer-events-auto absolute bottom-3 left-3 z-[400] rounded-lg border border-slate-700/80 bg-[#080f1e]/95 px-3 py-2 text-[11px] text-slate-200 backdrop-blur"
+      >
+        <div className="mb-1.5 font-mono text-[10px] uppercase tracking-wider text-slate-300">
           Tactical Legend
         </div>
         <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-red-500" /> Critical</span>
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-orange-500" /> High Risk</span>
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-yellow-400" /> Moderate / Station</span>
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Low / Hospital</span>
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-cyan-400" /> Detected Person</span>
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-blue-500" /> Detected Vehicle</span>
+          <span className="flex items-center gap-1.5"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-red-500" /> Critical</span>
+          <span className="flex items-center gap-1.5"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-orange-500" /> High Risk</span>
+          <span className="flex items-center gap-1.5"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-yellow-400" /> Moderate / Station</span>
+          <span className="flex items-center gap-1.5"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Low / Hospital</span>
+          <span className="flex items-center gap-1.5"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-cyan-400" /> Detected Person</span>
+          <span className="flex items-center gap-1.5"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-blue-500" /> Detected Vehicle</span>
         </div>
       </div>
     </div>
