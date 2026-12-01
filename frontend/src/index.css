@@ -47,6 +47,10 @@
   font-family: 'Inter', system-ui, sans-serif !important;
 }
 
+.tactical-osm-tiles {
+  filter: invert(100%) hue-rotate(195deg) brightness(92%) contrast(94%) saturate(75%);
+}
+
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
   background: #0f172a !important;

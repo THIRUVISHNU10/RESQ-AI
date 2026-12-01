@@ -63,16 +63,17 @@ export function DisasterMap({
       >
         <Recenter center={center} zoom={zoom} />
         <LayersControl position="topright">
-          <LayersControl.BaseLayer checked name="CartoDB Dark Matter (Reference)">
+          <LayersControl.BaseLayer checked name="OpenStreetMap Tactical Dark">
             <TileLayer
-              attribution="&copy; OpenStreetMap contributors &copy; CARTO"
-              url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+              attribution="&copy; OpenStreetMap contributors"
+              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+              className="tactical-osm-tiles"
             />
           </LayersControl.BaseLayer>
           <LayersControl.BaseLayer name="OpenStreetMap Standard">
             <TileLayer
               attribution="&copy; OpenStreetMap contributors"
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
           </LayersControl.BaseLayer>
           <LayersControl.BaseLayer name="Esri World Imagery (Static Reference)">
