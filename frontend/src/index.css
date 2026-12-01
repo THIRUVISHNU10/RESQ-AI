@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #060b16;
+    color: #e2e8f0;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0a1120;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #1e2d4a;
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #00d8ff80;
+  }
+}
+
+.tactical-grid {
+  background-image:
+    linear-gradient(to right, rgba(0, 216, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 216, 255, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.panel-surface {
+  background: linear-gradient(160deg, rgba(19, 29, 49, 0.94) 0%, rgba(11, 18, 34, 0.97) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.16);
+  box-shadow: 0 12px 36px -14px rgba(0, 0, 0, 0.78);
+}
+
+.leaflet-container {
+  background: #070d1a !important;
+  font-family: 'Inter', system-ui, sans-serif !important;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #0f172a !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(0, 216, 255, 0.25);
+}

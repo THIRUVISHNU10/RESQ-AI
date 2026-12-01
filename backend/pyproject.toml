@@ -1,0 +1,32 @@
+[project]
+name = "resq-ai-backend"
+version = "1.0.0"
+description = "RESQ-AI Agentic Disaster Intelligence & Emergency Response Backend"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "sqlalchemy>=2.0.35,<2.1",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "python-multipart>=0.0.12",
+    "websockets>=13.1",
+    "torch>=2.5.0",
+    "torchvision>=0.20.0",
+    "ultralytics>=8.3.0",
+    "opencv-python-headless>=4.10.0.84",
+    "numpy>=1.26.4,<2.2",
+    "pillow>=11.0.0",
+    "piexif>=1.1.3",
+    "geopandas>=1.0.1",
+    "shapely>=2.0.6",
+    "pyproj>=3.7.0",
+    "geopy>=2.4.1",
+    "rasterio>=1.4.2",
+    "reportlab>=4.2.5",
+    "httpx>=0.27.2",
+    "pytest>=8.3.3",
+]
+
+[tool.uv]
+package = false

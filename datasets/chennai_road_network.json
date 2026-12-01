@@ -1,0 +1,47 @@
+{
+  "metadata": {
+    "source": "OpenStreetMap-derived arterial corridor graph (Chennai Metro)",
+    "is_live_verified": false,
+    "note": "Baseline arterial topology for disaster route simulation and provisional rescue planning."
+  },
+  "nodes": [
+    {"id": "STN_GUINDY", "name": "Guindy NDRF Rescue Base", "type": "rescue_station", "lat": 13.0067, "lon": 80.2206},
+    {"id": "STN_ADYAR", "name": "Adyar Fire & Rescue Station", "type": "rescue_station", "lat": 13.0012, "lon": 80.2565},
+    {"id": "STN_ANNA", "name": "Anna Nagar Emergency Depot", "type": "rescue_station", "lat": 13.0850, "lon": 80.2101},
+    {"id": "HOSP_GH", "name": "Rajiv Gandhi Govt General Hospital", "type": "hospital", "lat": 13.0818, "lon": 80.2775},
+    {"id": "HOSP_MALAR", "name": "Adyar Medical Center", "type": "hospital", "lat": 13.0094, "lon": 80.2589},
+    {"id": "HOSP_APOLLO", "name": "Greams Road Trauma Hospital", "type": "hospital", "lat": 13.0631, "lon": 80.2518},
+    {"id": "SHL_VELACHERY", "name": "Velachery Relief Shelter Camp", "type": "shelter", "lat": 12.9815, "lon": 80.2180},
+    {"id": "SHL_SAIDAPET", "name": "Saidapet High School Shelter", "type": "shelter", "lat": 13.0213, "lon": 80.2231},
+    {"id": "SHL_TNAGAR", "name": "T. Nagar Community Relief Center", "type": "shelter", "lat": 13.0418, "lon": 80.2341},
+    {"id": "ZONE_VELACHERY", "name": "Velachery Low-Lying Sector", "type": "affected_zone", "lat": 12.9756, "lon": 80.2207},
+    {"id": "ZONE_MADIPAKKAM", "name": "Madipakkam Lake Basin", "type": "affected_zone", "lat": 12.9647, "lon": 80.1961},
+    {"id": "ZONE_KOTTUR", "name": "Kotturpuram Adyar Bank", "type": "affected_zone", "lat": 13.0185, "lon": 80.2412},
+    {"id": "ZONE_TNAGAR_S", "name": "T. Nagar South Usman Corridor", "type": "affected_zone", "lat": 13.0352, "lon": 80.2298},
+    {"id": "JCT_ASHOK", "name": "Ashok Pillar Junction", "type": "junction", "lat": 13.0372, "lon": 80.2123},
+    {"id": "JCT_KOYAMBEDU", "name": "Koyambedu Bypass Junction", "type": "junction", "lat": 13.0694, "lon": 80.1948},
+    {"id": "JCT_SAIDAPET", "name": "Saidapet Bridge North", "type": "junction", "lat": 13.0249, "lon": 80.2279}
+  ],
+  "segments": [
+    {"id": "SEG_01", "name": "Inner Ring Rd (Anna Nagar - Koyambedu)", "from_node": "STN_ANNA", "to_node": "JCT_KOYAMBEDU", "status": "open", "verified": false},
+    {"id": "SEG_02", "name": "100 Feet Rd (Koyambedu - Ashok Pillar)", "from_node": "JCT_KOYAMBEDU", "to_node": "JCT_ASHOK", "status": "open", "verified": false},
+    {"id": "SEG_03", "name": "Anna Main Rd (Ashok Pillar - Guindy)", "from_node": "JCT_ASHOK", "to_node": "STN_GUINDY", "status": "open", "verified": false},
+    {"id": "SEG_04", "name": "Anna Salai (Guindy - Saidapet)", "from_node": "STN_GUINDY", "to_node": "JCT_SAIDAPET", "status": "open", "verified": false},
+    {"id": "SEG_05", "name": "Mount Rd (Saidapet - T. Nagar South)", "from_node": "JCT_SAIDAPET", "to_node": "ZONE_TNAGAR_S", "status": "open", "verified": false},
+    {"id": "SEG_06", "name": "Usman Rd (T. Nagar South - Community Center)", "from_node": "ZONE_TNAGAR_S", "to_node": "SHL_TNAGAR", "status": "open", "verified": false},
+    {"id": "SEG_07", "name": "Velachery Main Rd (Guindy - Velachery Shelter)", "from_node": "STN_GUINDY", "to_node": "SHL_VELACHERY", "status": "flooded", "verified": false},
+    {"id": "SEG_08", "name": "Velachery Bypass (Velachery Shelter - Low Sector)", "from_node": "SHL_VELACHERY", "to_node": "ZONE_VELACHERY", "status": "open", "verified": false},
+    {"id": "SEG_09", "name": "Medavakkam Tank Rd (Velachery - Madipakkam)", "from_node": "ZONE_VELACHERY", "to_node": "ZONE_MADIPAKKAM", "status": "flooded", "verified": false},
+    {"id": "SEG_10", "name": "GST Bypass Link (Guindy - Madipakkam)", "from_node": "STN_GUINDY", "to_node": "ZONE_MADIPAKKAM", "status": "open", "verified": false},
+    {"id": "SEG_11", "name": "Sardar Patel Rd (Guindy - Kotturpuram)", "from_node": "STN_GUINDY", "to_node": "ZONE_KOTTUR", "status": "open", "verified": false},
+    {"id": "SEG_12", "name": "Gandhi Mandapam Rd (Kotturpuram - Adyar)", "from_node": "ZONE_KOTTUR", "to_node": "STN_ADYAR", "status": "blocked", "verified": false},
+    {"id": "SEG_13", "name": "LB Rd (Adyar - Velachery Low Sector)", "from_node": "STN_ADYAR", "to_node": "ZONE_VELACHERY", "status": "open", "verified": false},
+    {"id": "SEG_14", "name": "Kotturpuram Bridge Link (Saidapet - Kotturpuram)", "from_node": "JCT_SAIDAPET", "to_node": "ZONE_KOTTUR", "status": "open", "verified": false},
+    {"id": "SEG_15", "name": "Adyar Hospital Link (Adyar - Medical Center)", "from_node": "STN_ADYAR", "to_node": "HOSP_MALAR", "status": "open", "verified": false},
+    {"id": "SEG_16", "name": "T. Nagar - Greams Trauma Corridor", "from_node": "SHL_TNAGAR", "to_node": "HOSP_APOLLO", "status": "open", "verified": false},
+    {"id": "SEG_17", "name": "Greams Rd - Govt General Hospital Link", "from_node": "HOSP_APOLLO", "to_node": "HOSP_GH", "status": "open", "verified": false},
+    {"id": "SEG_18", "name": "Ashok Pillar - T. Nagar South Corridor", "from_node": "JCT_ASHOK", "to_node": "ZONE_TNAGAR_S", "status": "open", "verified": false},
+    {"id": "SEG_19", "name": "Saidapet - Shelter Loop", "from_node": "JCT_SAIDAPET", "to_node": "SHL_SAIDAPET", "status": "open", "verified": false},
+    {"id": "SEG_20", "name": "Saidapet Shelter - Guindy Bypass", "from_node": "SHL_SAIDAPET", "to_node": "STN_GUINDY", "status": "open", "verified": false}
+  ]
+}
